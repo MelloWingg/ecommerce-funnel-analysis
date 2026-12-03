@@ -1,3 +1,6 @@
+-- Compares average purchase price between week 1 (4-10 Nov) and week 2 (22-28 Nov)
+-- by category, splitting the change into mix and price effects;
+-- returns top-10 categories plus "other" and "total" rows.
 WITH days_in_scope AS (
 	SELECT
 		e.event_time,
@@ -127,6 +130,8 @@ FROM ranked
 ORDER BY ord, rn;
 
 
+-- Shows how smartphone purchases (category 2053013555631882655) are distributed
+-- across brands in each week: purchases, share within the week and average price.
 WITH days_in_scope AS (
 	SELECT
 		e.event_time,
@@ -167,6 +172,8 @@ FROM purchases
 GROUP BY 1,2
 ORDER BY 2;
 
+-- Groups smartphone products by whether they were bought in both weeks
+-- or in only one of them, with purchases and average price per group.
 WITH days_in_scope AS (
 	SELECT
 		e.event_time,
@@ -260,6 +267,8 @@ FROM product_groups
 GROUP BY product_group
 ORDER BY product_group;
 
+-- Measures the purchase-weighted price change for products bought in both weeks,
+-- i.e. tests whether the same models became cheaper.
 WITH days_in_scope AS (
 	SELECT
 		e.event_time,
@@ -355,6 +364,7 @@ FROM product_comparison
 WHERE purchases_1 > 0
   AND purchases_2 > 0;
 
+-- Tracks Apple's share of daily smartphone purchases (%), excluding the anomalous 14-17 Nov.
 SELECT 
 	date_trunc('day', e.event_time AT TIME ZONE 'UTC') AS day,
 	count(*) FILTER (WHERE p.brand = 'apple') AS apple_purchases,
@@ -365,6 +375,7 @@ WHERE p.category_id = '2053013555631882655' AND e.event_type = 'purchase'AND dat
 GROUP BY day
 ORDER BY day
 
+-- Scratch query: sample of joined event + product rows for manual inspection.
 SELECT *
 FROM core.events e 
 JOIN core.products p ON e.product_id = p.product_id

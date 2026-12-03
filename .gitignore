@@ -222,3 +222,7 @@ __marimo__/
 data/
 
 .env
+
+hz.md
+
+docs/analysis_log.md

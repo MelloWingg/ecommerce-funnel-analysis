@@ -8,6 +8,7 @@ activity from a small group of users.
 
 -- 1. Compare Cart and Purchase event counts between Raw and Core
 -- to check data consistency across processing layers.
+-- 15 листопада покупок немає й у raw, тож це особливість вихідних даних, а не помилка очищення.
 WITH events AS (
     SELECT
         LEFT(event_time, 10) AS event_date,
@@ -143,6 +144,7 @@ ORDER BY p.period;
 -- 5. Compare weekly traffic and business metrics.
 -- Analyze users, sessions, purchases, revenue,
 -- average purchase value, and median purchase value.
+--Кількість унікальних користувачів на добу практично не змінилась (+1,3%), сесій стало на 4,6% більше, покупки без змін, виручка впала на 2,7%.
 WITH weeks as(
 	SELECT *,
 		CASE 

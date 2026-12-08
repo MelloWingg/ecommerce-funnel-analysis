@@ -1,31 +1,31 @@
-# Знахідки та рекомендації
+# Findings and recommendations
 
-## 1. Що сталося
-Виручка впала на 5,3%, хоча трафік не зріс. Користувачі −7,6%, сесії −4,8%, покупки −3,4%, виручка −5,3%. Порівняння проводилося за періоди 4–10 і 22–28 листопада.
+## 1. What happened
+Revenue fell by 5.3%, although traffic did not grow. Users −7.6%, sessions −4.8%, purchases −3.4%, revenue −5.3%. The comparison was made for the periods November 4–10 and 22–28.
 
-## 2. Чому: три причини
-1. Трафік: Аудиторія в період 22–28 листопада впала на 7,6% порівняно з періодом 4–10 листопада, кількість сесій також впала на 4,8%.
-2. Порівняно з першим періодом частка Apple у покупках смартфонів просіла з ≈34% до ≈30%, і користувачі мігрували до дешевших брендів: частка Samsung виросла з ≈43% до ≈45%, Xiaomi — з ≈11% до ≈13%. Ціни тих самих моделей не змінилися (+0,1%), відбулася саме міграція на дешевші бренди.
-3. Кількість покупок: Падіння кількості покупок на 3,4% повністю пояснює одна категорія без category_code (−38% покупок), інші категорії разом трохи виросли.
+## 2. Why: three reasons
+1. Traffic: The audience in the period November 22–28 fell by 7.6% compared to the period November 4–10, and the number of sessions also fell by 4.8%.
+2. Compared to the first period, Apple's share of smartphone purchases dropped from ≈34% to ≈30%, and users migrated to cheaper brands: Samsung's share grew from ≈43% to ≈45%, Xiaomi's — from ≈11% to ≈13%. Prices of the same models did not change (+0.1%); what happened was precisely a migration to cheaper brands.
+3. Number of purchases: The drop in the number of purchases by 3.4% is fully explained by one category without category_code (−38% of purchases); the other categories together grew slightly.
 
-## 3. Де гроші
-Смартфони мають найвищу конверсію кошик → покупка (54–56%), випереджаючи решту кошиків приблизно на 14–15 в. п., і водночас формують 54–55% загальної вартості покинутих кошиків. Натомість одна категорія без category_code (2053013553559896355) і найдешевший квартиль цін (Q1) мають стабільно низьку конверсію (32–34%), але на категорію припадає лише 3–4% потенційної вартості покинутих кошиків, а на Q1 менше 1%. Це показує, що найнижча конверсія не обов'язково означає найбільші фінансові втрати: важливо враховувати не лише частку кошиків без покупки, а й їхню загальну вартість. Вартість покинутих кошиків це сума цін товарів у них, тобто верхня оцінка потенційної виручки, а не втрачена виручка
+## 3. Where the money is
+Smartphones have the highest cart → purchase conversion (54–56%), ahead of the rest of the carts by about 14–15 pp, and at the same time form 54–55% of the total value of abandoned carts. In contrast, one category without category_code (2053013553559896355) and the cheapest price quartile (Q1) have consistently low conversion (32–34%), but the category accounts for only 3–4% of the potential value of abandoned carts, and Q1 for less than 1%. This shows that the lowest conversion does not necessarily mean the largest financial losses: it is important to consider not only the share of carts without a purchase but also their total value. The value of abandoned carts is the sum of the prices of the products in them, i.e. an upper estimate of potential revenue, not lost revenue
 
-## 4. Рекомендації
-| Дія | Сегмент | Очікуваний ефект | Як перевірити |
+## 4. Recommendations
+| Action | Segment | Expected effect | How to verify |
 |---|---|---|---|
-| нагадування про покинутий кошик для смартфонів | смартфони | очікувано +1 в.п. конверсії дає ≈1,0% виручки (w1) і ≈0,9% (w2), +2 в.п. ≈2% і ≈1,8% | перевірка A/B-тестом на частині користувачів, метрика: покупка протягом 24 годин після кошика |
-| Перевірити цінову конкурентність і наявність iPhone, за потреби запустити цільові акції на найпопулярніші моделі Apple | Apple | Верхня оцінка: повернення частки з ≈30% до ≈34% це ≈ +3 тис. покупок Apple за тиждень і ≈ +2 млн виручки (≈4% виручки тижня 22-28). Припущення: ті, хто перейшов на Samsung і Xiaomi, купили б Apple, а загальна кількість покупок смартфонів не змінюється. Реальний ефект менший. | Акція на частині моделей або користувачів із контрольною групою. Метрика: частка Apple в покупках смартфонів і виручка на сесію. Причину падіння частки (ціна, наявність, конкуренти) дані не розкривають. |
-| Отримати дані маркетингу (канали, витрати) і з'ясувати, чому аудиторія зменшилась | Трафік | Не оцінено: у даних немає джерел трафіку | Порівняти динаміку відвідувачів за каналами й витрати на них за листопад |
-| Аудит категорії: товарна група, каталог, ціни проти ринку | Категорія 2053013553559896355 (без category_code) | Навіть +5 в.п. конверсії дає менше 0,25% виручки, але категорія пояснює падіння кількості покупок (−38%) | Спершу аналіз складу й цін категорії, потім A/B-тест змін з метрикою «покупка протягом 24 годин після кошика» |
+| abandoned-cart reminder for smartphones | smartphones | an expected +1 pp of conversion gives ≈1.0% of revenue (w1) and ≈0.9% (w2), +2 pp ≈2% and ≈1.8% | verification by A/B test on a subset of users, metric: purchase within 24 hours after cart |
+| Check price competitiveness and iPhone availability, launch targeted promotions on the most popular Apple models if needed | Apple | Upper estimate: returning the share from ≈30% to ≈34% is ≈ +3 thousand Apple purchases per week and ≈ +2 million revenue (≈4% of week 22-28 revenue). Assumption: those who switched to Samsung and Xiaomi would have bought Apple, and the total number of smartphone purchases does not change. The real effect is smaller. | Promotion on a subset of models or users with a control group. Metric: Apple's share of smartphone purchases and revenue per session. The data do not reveal the reason for the share decline (price, availability, competitors). |
+| Obtain marketing data (channels, spend) and find out why the audience decreased | Traffic | Not evaluated: the data has no traffic sources | Compare visitor dynamics by channel and spend on them for November |
+| Category audit: product group, catalog, prices vs. market | Category 2053013553559896355 (without category_code) | Even +5 pp of conversion gives less than 0.25% of revenue, but the category explains the drop in purchases (−38%) | First an analysis of the category's composition and prices, then an A/B test of changes with the metric "purchase within 24 hours after cart" |
 
-Пріоритет за впевненістю оцінки: 1) нагадування для смартфонів (чітка оцінка ефекту, дешева в реалізації), 2) Apple (потенційно більший ефект, але оцінка спекулятивна), 3) трафік і дешева категорія (спершу потрібні додаткові дані).
+Priority by confidence of the estimate: 1) reminder for smartphones (clear effect estimate, cheap to implement), 2) Apple (potentially larger effect, but the estimate is speculative), 3) traffic and the cheap category (additional data needed first).
 
-## 5. Чого дані не кажуть
-Точних причин відтоку не можна визначити через відсутність події оплати.
-Без джерел трафіку неможливо оцінити ефективність різних каналів і пояснити, чому аудиторія зменшилась
-Дані лише за один місяць, що накладає свої обмеження на аналіз і робить аналітику більш чутливою до сезонності в межах тижнів і конкретного місяця.
-14–17 листопада виключено як аномалію збору даних, а кошики до 8 листопада записувалися неповно, тому воронка аналізується тільки за пізніші дні.
-Досяжність +1–2 в. п. дані не показують.
-Висновки про Apple й смартфони — це гіпотези, які потребують експерименту.
-Частка покинутих кошиків (≈50%) це верхня оцінка втрат, бо аналіз за парами користувач-товар не бачить заміни товару в кошику.
+## 5. What the data do not say
+The exact reasons for churn cannot be determined due to the absence of a payment event.
+Without traffic sources, it is impossible to evaluate the effectiveness of different channels and explain why the audience decreased
+The data covers only one month, which imposes its own limitations on the analysis and makes the analytics more sensitive to seasonality within weeks and the specific month.
+November 14–17 is excluded as a data-collection anomaly, and carts before November 8 were recorded incompletely, so the funnel is analyzed only for later days.
+The data do not show the reachability of +1–2 pp.
+Conclusions about Apple and smartphones are hypotheses that require an experiment.
+The share of abandoned carts (≈50%) is an upper estimate of losses, because analysis by user-product pairs does not see product replacement in the cart.

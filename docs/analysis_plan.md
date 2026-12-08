@@ -1,114 +1,113 @@
-План аналізу
-Декомпозиція виручки
-Виручка = сесії × конверсія × вартість покупки
+Analysis plan
+Revenue decomposition
+Revenue = sessions × conversion × purchase value
 
-Ця формула розкладає зміну виручки на три складові: кількість сесій, частку сесій із покупкою та середню вартість покупки. На її основі сформульовано три гіпотези.
-Гіпотеза 1. Трафік зменшився
-- Питання: Чи зменшилася аудиторія та кількість сесій у другому періоді порівняно з першим?
-- Метрики: кількість унікальних користувачів і сесій у розрахунку на день.
-- Порівняння: періоди 4–10 і 22–28 листопада.
-- Перевірка: SQL-агрегація добових значень і порівняння середніх показників між періодами.
-- Критерій: числовий поріг заздалегідь не фіксувався; порівнювали зі звичайним добовим розкидом.
-- Результат: у період 22–28 листопада середня добова аудиторія була на 7,6% нижчою, а кількість сесій — на 4,8% нижчою, ніж у період 4–10 листопада. Для користувачів різниця виходить за межі звичайного добового шуму. Даних лише за один місяць недостатньо, щоб відрізнити тренд від сезонності. Джерел трафіку в датасеті немає.
-- Дія в разі підтвердження: окремо дослідити маркетингові канали та причини зменшення трафіку після отримання даних про джерела й витрати.
-Гіпотеза 2. Конверсія кошик → покупка відрізняється між сегментами
-- Питання: У яких сегментах конверсія кошик → покупка відрізняється від решти та де зосереджена найбільша потенційна вартість покинутих кошиків?
-- Рівень підрахунку: пара «користувач–товар» за періоди 8–13 і 18–30 листопада, без 14–17 листопада. Пари розподіляються на групи: тільки перегляд, кошик без покупки, кошик із покупкою, покупка без кошика.
-- Метрики: частка пар із кошиком серед переглянутих; частка пар із покупкою серед пар із кошиком; сума цін у покинутих кошиках.
-- Розрізи: категорія (category_id), цінова група (квартилі), бренд.
-- Перевірка: SQL-агрегація; різницю конверсій між сегментом і рештою оцінювали двопропорційним z-тестом і довірчими інтервалами. Основна увага — на розмірі різниці, а не лише на p-value.
-- Критерій: гіпотеза підтверджується, якщо в сегменті з достатнім обсягом (≥ N пар) конверсія кошик → покупка відрізняється від решти (вища або нижча) щонайменше на X в. п., а довірчі інтервали не перетинаються. Вимогу, щоб різниця була в один бік в обох вікнах, зафіксували до перегляду сегментів. Гіпотеза спростовується, якщо різниці між сегментами менші за X в. п.
-- Результат: підтверджено. Смартфони мають вищу конверсію (54–56%), приблизно на 14–15 в. п. вищу за решту кошиків. Одна категорія без category_code та найдешевший квартиль Q1 мають нижчу конверсію (32–34%). Напрямок відмінностей відтворюється в обох вікнах. Водночас найнижча конверсія не означає найбільшу потенційну втрату: на смартфони припадає 54–55% потенційної вартості покинутих кошиків, на категорію без category_code — 3–4%, на Q1 — менше 1%.
-- Дія в разі підтвердження: визначити сегменти для окремих дій (наприклад, нагадування про покинутий кошик для смартфонів) і оцінити можливий ефект. Причину відтоку самі дані не розкривають, оскільки в них немає подій оплати та інформації про інтерфейс.
-Гіпотеза 3. Середня ціна покупки знизилась, бо зсунувся склад покупок, а не ціни товарів
-- Питання: Чи знизилася середня ціна покупки через зміну складу придбаних товарів, а не через зниження цін тих самих товарів?
-- Метрики: середня ціна покупки та її зміна між періодами; зміна цін тих самих моделей; зміна структури покупок між товарами й брендами.
-- Порівняння: тижні 4–10 і 22–28 листопада.
-- Перевірка: SQL-агрегація середньої ціни покупки, порівняння цін тих самих моделей і аналіз зміни складу покупок.
-- Критерій: гіпотеза підтверджується, якщо ціна тих самих товарів змінилася менш ніж на 1%, а зміна середньої ціни покупки пояснюється перерозподілом покупок між товарами. Гіпотеза спростовується, якщо ціни тих самих товарів знизилися.
-- Результат: підтверджено. Середня ціна покупки знизилася на 5,74 (−2,0%). Ціни тих самих моделей змінилися лише на +0,1%; зсув від Apple до Samsung і Xiaomi пояснює понад 90% падіння середньої ціни смартфона. Отже, середня ціна покупки знизилася через зміну складу покупок, а не через зниження цін тих самих моделей.
+This formula breaks the change in revenue into three components: the number of sessions, the share of sessions with a purchase, and the average purchase value. Three hypotheses are formulated on its basis.
+Hypothesis 1. Traffic decreased
+- Question: Did the audience and the number of sessions decrease in the second period compared to the first?
+- Metrics: number of unique users and sessions per day.
+- Comparison: periods November 4–10 and 22–28.
+- Verification: SQL aggregation of daily values and comparison of average metrics between periods.
+- Criterion: no numeric threshold was fixed in advance; the comparison was made against the normal daily spread.
+- Result: in the period November 22–28, the average daily audience was 7.6% lower, and the number of sessions was 4.8% lower than in the period November 4–10. For users, the difference goes beyond the normal daily noise. Data for only one month is not enough to distinguish a trend from seasonality. The dataset has no traffic sources.
+- Action if confirmed: separately investigate marketing channels and the reasons for the traffic decline after obtaining data on sources and spend.
+Hypothesis 2. Cart → purchase conversion differs between segments
+- Question: In which segments does cart → purchase conversion differ from the rest, and where is the largest potential value of abandoned carts concentrated?
+- Counting level: a user–product pair for the periods November 8–13 and 18–30, excluding November 14–17. Pairs are assigned to groups: view only, cart without purchase, cart with purchase, purchase without cart.
+- Metrics: share of pairs with a cart among viewed pairs; share of pairs with a purchase among pairs with a cart; sum of prices in abandoned carts.
+- Breakdowns: category (category_id), price group (quartiles), brand.
+- Verification: SQL aggregation; the difference in conversion between a segment and the rest was assessed with a two-proportion z-test and confidence intervals. The focus is on the size of the difference, not only on the p-value.
+- Criterion: the hypothesis is confirmed if in a segment with sufficient volume (≥ N pairs) cart → purchase conversion differs from the rest (higher or lower) by at least X pp, and the confidence intervals do not overlap. The requirement that the difference be in the same direction in both windows was fixed before looking at the segments. The hypothesis is refuted if the differences between segments are less than X pp.
+- Result: confirmed. Smartphones have higher conversion (54–56%), about 14–15 pp higher than the rest of the carts. One category without category_code and the cheapest quartile Q1 have lower conversion (32–34%). The direction of the differences is reproduced in both windows. At the same time, the lowest conversion does not mean the largest potential loss: smartphones account for 54–55% of the potential value of abandoned carts, the category without category_code for 3–4%, and Q1 for less than 1%.
+- Action if confirmed: identify segments for individual actions (e.g., an abandoned-cart reminder for smartphones) and estimate the possible effect. The data themselves do not reveal the reason for churn, since they contain no payment events or interface information.
+Hypothesis 3. The average purchase price decreased because the purchase mix shifted, not because product prices fell
+- Question: Did the average purchase price decrease because of a change in the mix of purchased products, rather than because of lower prices for the same products?
+- Metrics: average purchase price and its change between periods; change in prices of the same models; change in the structure of purchases across products and brands.
+- Comparison: weeks November 4–10 and 22–28.
+- Verification: SQL aggregation of the average purchase price, comparison of prices of the same models, and analysis of the change in purchase mix.
+- Criterion: the hypothesis is confirmed if the price of the same products changed by less than 1% and the change in the average purchase price is explained by a redistribution of purchases across products. The hypothesis is refuted if prices of the same products decreased.
+- Result: confirmed. The average purchase price decreased by 5.74 (−2.0%). Prices of the same models changed by only +0.1%; the shift from Apple to Samsung and Xiaomi explains more than 90% of the drop in the average smartphone price. Therefore, the average purchase price decreased because of a change in the purchase mix, not because of lower prices for the same models.
 
-Формула, яка зв'язує твої ідеї
+Formula that connects your ideas
 
-Виручка = кількість сесій × частка сесій з покупкою × виручка на покупку
+Revenue = number of sessions × share of sessions with a purchase × revenue per purchase
 
-Так вийдуть три гіпотези замість двох:
+This yields three hypotheses instead of two:
 
-Трафік. Чи справді він росте? Перевір, перш ніж шукати причину в іншому місці (сесії й унікальні користувачі по днях).
-Конверсія (твоя перша ідея). Де саме відвалюються користувачі (view → cart → purchase) і чи падає конверсія з часом або в окремих сегментах.
-Вартість покупки (твоя друга ідея). Чи змінюється середня ціна купленого товару та структура купівель за категоріями й цінових групах.
+Traffic. Is it really growing? Check this before looking for a cause elsewhere (sessions and unique users by day).
+Conversion (your first idea). Where exactly do users drop off (view → cart → purchase), and does conversion fall over time or in individual segments.
+Purchase value (your second idea). Does the average price of the purchased product and the structure of purchases change across categories and price groups.
 
-Питання. Одне речення, наприклад «на якому кроці воронки найбільше втрат?»
-Метрика. Що саме порахуєш (конверсія між кроками, виручка на сесію, частка покинутих кошиків тощо) і як вона визначається.
-Розріз. За чим дивитимешся: категорія, бренд, цінова група, час доби, день тижня.
-Як перевіриш. SQL-агрегація чи ще й статистичний тест (щоб відрізнити реальну різницю від випадкової).
-Що можна зробити, якщо підтвердиться. Одна конкретна дія для бізнесу. Це перевіряє, що питання веде до рекомендації, а не просто до цифри.
+Question. One sentence, e.g. "at which funnel step are the losses greatest?"
+Metric. What exactly you will calculate (conversion between steps, revenue per session, abandoned-cart share, etc.) and how it is defined.
+Breakdown. What you will look at: category, brand, price group, time of day, day of week.
+How you will verify. SQL aggregation or also a statistical test (to distinguish a real difference from a random one).
+What can be done if confirmed. One concrete action for the business. This checks that the question leads to a recommendation, not just a number.
 
-1.Питання: Чи дійсно є трафік, що з ним відбувається
-2.Метрика: юзери за місяць, можна рахувати одразу і нових і юзерів які вже робили покупки
-3.Розріз: тиждень або день, думаю краще тиждень(не знаю чи правильно зрозумів пункт про розріз)
-4.Як перевіриш: SQL-агрегація статистичний тест думаю не треба(не впевнений що правильно зрозумів цей пункт)
-5.Що можна зробити, якщо підтвердиться: робити нове дослідження маркетингу тому що міняється питання з "Чому виручка не рости, якщо є трафік" на "Чому не росте трафік"
+1.Question: Is there really traffic, and what is happening with it
+2.Metric: users per month, both new users and users who have already made purchases can be counted at once
+3.Breakdown: week or day, I think week is better (I'm not sure I understood the point about the breakdown correctly)
+4.How you will verify: SQL aggregation, I don't think a statistical test is needed (I'm not sure I understood this point correctly)
+5.What can be done if confirmed: do a new marketing study because the question changes from "Why isn't revenue growing if there is traffic" to "Why isn't traffic growing"
 
-Трафік не росте. Аудиторія на добу в перед чорнопʼятничному тижні (22-28 листопада) на 7,6% нижча, ніж у першому повному тижні, а сесій менше на 4,8%; для користувачів різниця виходить за межі добового шуму. Це один місяць, тож відрізнити тренд від сезонності не можна: можлива пауза перед розпродажем, коли люди чекають на знижки, але це лише гіпотеза. Джерел трафіку в даних немає, тому рекомендація подивитись маркетинг лишається припущенням.
+Traffic is not growing. The average daily audience in the pre-Black-Friday week (November 22-28) is 7.6% lower than in the first full week, and there are 4.8% fewer sessions; for users, the difference goes beyond daily noise. This is one month, so a trend cannot be distinguished from seasonality: there could be a pause before the sale, when people wait for discounts, but this is only a hypothesis. There are no traffic sources in the data, so the recommendation to look at marketing remains an assumption.
 
-1.Питання: Де відвалюються клієнти
-2.Метрика: Конверсія по кроках, саме по послідовних кроках
-3.Розріз: Користуач - товар, повна послідовність в діях, перегляд -> кошик -> покупка
-4.Як перевіриш: SQL-агрегація, також треба визначити скільки товарів без повного циклу перегляд -> кошик -> покупка, і скільки одразу в кошику
-5.Що можна зробити, якщо підтвердиться: в залежності від того де відвалюються користувачі, якщо на момент додання в кошик, то можливо проблема в інтерфейсі, нагадувані про залишений кошик, ціна товару. Якщо на моменті оплати кошика, то може бути проблема в інтерфейсі, способами оплати або проблемами з оплатою.
+1.Question: Where do customers drop off
+2.Metric: Conversion by steps, specifically by consecutive steps
+3.Breakdown: User - product, full sequence of actions, view -> cart -> purchase
+4.How you will verify: SQL aggregation, also need to determine how many products have no full view -> cart -> purchase cycle, and how many are immediately in the cart
+5.What can be done if confirmed: depending on where users drop off, if at the moment of adding to cart, then maybe the problem is in the interface, an abandoned-cart reminder, or the product price. If at the moment of cart checkout, then there may be a problem with the interface, payment methods, or payment problems.
 
-**Гіпотеза 2.** Конверсія кошик → покупка суттєво відрізняється між сегментами,
-і найбільше невикористаної виручки зосереджено в кількох з них.
+**Hypothesis 2.** Cart → purchase conversion differs significantly between segments,
+and the most unused revenue is concentrated in a few of them.
 
-- Рівень підрахунку: пара «користувач-товар» за період 8-13 і 18-30 листопада
-  (без 14-17). Пара належить до однієї з груп: тільки перегляд, кошик без покупки
-  (покинутий), кошик із покупкою, покупка без кошика.
-- Метрики: частка пар із кошиком серед переглянутих; частка пар із покупкою серед
-  пар із кошиком; сума цін покинутих кошиків.
-- Розрізи: категорія (`category_id`), цінова група (квартилі), бренд.
-- Перевірка: SQL-агрегація; різницю конверсій між сегментом і рештою оцінюю
-  двопропорційним z-тестом і довірчим інтервалом. Дивлюся на розмір різниці, а не
-  на p-value.
-- Підтверджено, якщо хоча б в одному сегменті з достатнім обсягом (≥ N пар)
-  конверсія кошик → покупка нижча за решту на ≥ X в.п., а інтервали не
-  перетинаються. Спростовано, якщо різниці між сегментами менші за X в.п.
-- Якщо підтверджено: [конкретна дія для сегмента: ціна, асортимент, нагадування про
-  кошик] і оцінка ефекту: якщо повернути Y% покинутих кошиків у цьому сегменті,
-  виручка зросте приблизно на Z. Причину відтоку дані не розкривають (немає подій
-  оплати й інтерфейсу), це гіпотеза для окремого дослідження.
+- Counting level: a user-product pair for the period November 8-13 and 18-30
+  (excluding 14-17). A pair belongs to one of the groups: view only, cart without purchase
+  (abandoned), cart with purchase, purchase without cart.
+- Metrics: share of pairs with a cart among viewed pairs; share of pairs with a purchase among
+  pairs with a cart; sum of prices of abandoned carts.
+- Breakdowns: category (`category_id`), price group (quartiles), brand.
+- Verification: SQL aggregation; I assess the difference in conversions between a segment and the rest
+  with a two-proportion z-test and a confidence interval. I look at the size of the difference, not
+  at the p-value.
+- Confirmed if in at least one segment with sufficient volume (≥ N pairs)
+  cart → purchase conversion is lower than the rest by ≥ X pp, and the intervals do not
+  overlap. Refuted if the differences between segments are less than X pp.
+- If confirmed: [concrete action for the segment: price, assortment, cart reminder]
+  and an effect estimate: if Y% of abandoned carts in this segment are returned,
+  revenue will grow by approximately Z. The data do not reveal the reason for churn (there are no
+  payment or interface events), this is a hypothesis for a separate study.
 
-Без двох категорій конверсія за ціновими квартилями така:
+Without the two categories, conversion by price quartiles is as follows:
 
-Квартиль	w1 з усіма	w1 без двох категорій	w2 з усіма	w2 без двох категорій
-Q1	32,7%	32,7%	31,9%	31,9%
-Q2	38,5%	42,3%	39,5%	42,4%
-Q3	47,2%	43,7%	49,8%	45,8%
-Q4	48,3%	41,8%	51,1%	45,4%
+Quartile	w1 with all	w1 without two categories	w2 with all	w2 without two categories
+Q1	32.7%	32.7%	31.9%	31.9%
+Q2	38.5%	42.3%	39.5%	42.4%
+Q3	47.2%	43.7%	49.8%	45.8%
+Q4	48.3%	41.8%	51.1%	45.4%
 
-Висновок: гладкого зростання конверсії з ціною майже немає. Воно виникало через склад: смартфони (Q4) піднімали верхній квартиль, а дешева категорія тягнула Q2 униз. Без них Q2, Q3 і Q4 лежать у вузькому діапазоні (розкид 2,0 в.п. у w1 і 3,4 в.п. у w2). Єдине, що лишилось стабільним, це Q1: конверсія ~32%, на 10-13 в.п. нижча за решту в обох вікнах. Кошики Q1 майже не змінились після виключення (14 864 → 14 843), тож цей ефект справжній. Але Q1 дає лише 0,4-0,6% потенційної виручки, тож грошей там мало.
+Conclusion: there is almost no smooth growth of conversion with price. It arose from the mix: smartphones (Q4) raised the top quartile, while the cheap category pulled Q2 down. Without them, Q2, Q3 and Q4 lie in a narrow range (spread of 2.0 pp in w1 and 3.4 pp in w2). The only thing that remained stable is Q1: conversion ~32%, 10-13 pp lower than the rest in both windows. Q1 carts barely changed after the exclusion (14,864 → 14,843), so this effect is real. But Q1 yields only 0.4-0.6% of potential revenue, so there is little money there.
 
-Перевірка 2: що це за категорія
+Check 2: what this category is
 
-Усі 11 129 товарів категорії 2053013553559896355 не мають category_code (100%), а бренд відсутній лише у 5,2%. Бренди з топ-5 (nokian, yokohama, continental, michelin, triangle) схожі на виробників автошин. Це припущення за назвами, його варто підтвердити, наприклад, подивившись кілька конкретних товарів.
+All 11,129 products in category 2053013553559896355 have no category_code (100%), and the brand is missing only in 5.2%. The top-5 brands (nokian, yokohama, continental, michelin, triangle) look like tire manufacturers. This is an assumption based on names; it should be confirmed, for example, by looking at a few specific products.
 
-Це не «сміттєва» частина каталогу, а зв'язна група товарів зі справжніми брендами, якій просто не призначили код. Моя попередня гіпотеза про сирий каталог як причину низької конверсії послабшала.
-Якщо це справді шини, низька конверсія виглядає правдоподібно: товар, який купують наборами й порівнюють між продавцями. Але це гіпотеза про поведінку, дані її не доводять.
-Запиши в docs/data_exploration.md, що для цієї категорії код відсутній у 100% товарів.
+This is not a "junk" part of the catalog, but a coherent group of products with real brands that simply were not assigned a code. My earlier hypothesis about the raw catalog as the cause of low conversion has weakened.
+If these are indeed tires, low conversion looks plausible: a product bought in sets and compared between sellers. But this is a behavioral hypothesis; the data do not prove it.
+Write in docs/data_exploration.md that for this category the code is missing in 100% of products.
 
-Підтверджено: конверсія різниться між сегментами, і вона відтворюється в обох вікнах. Але причина не «ціна», а дві речі: смартфони (вища конверсія, 54-56%) і одна дешева категорія (нижча, 32-34%), плюс найдешевший квартиль Q1 (~32%).
+Confirmed: conversion differs between segments, and it is reproduced in both windows. But the cause is not "price", but two things: smartphones (higher conversion, 54-56%) and one cheap category (lower, 32-34%), plus the cheapest quartile Q1 (~32%).
 
-Головне для рекомендацій: найгірша конверсія не збігається з найбільшою втратою. Смартфони дають понад половину потенційної виручки покинутих кошиків (54% у w1, 55% у w2), а дешева категорія лише 3-4%.
+The main point for recommendations: the worst conversion does not coincide with the largest loss. Smartphones account for more than half of the potential revenue of abandoned carts (54% in w1, 55% in w2), while the cheap category accounts for only 3-4%.
 
-1.Питання: Чи користувачі почали купувати дешевші товари
-2.Метрика: загальна виручка і кількість куплених товарів
-3.Розріз: день тижня або тиждень
-4.Як перевіриш: SQL-агрегація, можливо якийсь статистичний тест але не знаю який і чи буде це доцільно бо ми берем лише один місяць малий проміжок часу, робити по днях не вважаю доцільно, по тижнях буде мало даних тільки 4 повних показника і один не повний
-5.Що можна зробити, якщо підтвердиться: Розбиратися з товарами і економічними опставинами користувачів яким ми продаєм товар, можливо знижки, або якісь акції, перегляд політики встановлення цін
+1.Question: Did users start buying cheaper products
+2.Metric: total revenue and number of purchased products
+3.Breakdown: day of week or week
+4.How you will verify: SQL aggregation, maybe some statistical test but I don't know which one and whether it would be appropriate because we take only one month, a small time span; I don't think doing it by days is appropriate, by weeks there will be little data, only 4 full data points and one incomplete
+5.What can be done if confirmed: Look into the products and the economic circumstances of the users we sell the product to, maybe discounts or some promotions, review the pricing policy
 
-Гіпотезу «люди почали купувати дешевші товари» підтверджено лише частково. Середня ціна покупки впала на 5,74 (−2,0%) між тижнями 4-10 і 22-28 листопада. Структура покупок зсунулась до дорожчих категорій (+7,7), тому падіння ціни зумовлене зниженням цін усередині категорій (−13,5), майже повністю смартфонами (середня ціна покупки −6,4%). Кількість покупок упала на 3,4%, і це повністю пояснює одна дешева категорія (−38%). Причину зниження ціни смартфонів дані самі не розкривають.
+The hypothesis "people started buying cheaper products" is only partially confirmed. The average purchase price fell by 5.74 (−2.0%) between the weeks of November 4-10 and 22-28. The purchase structure shifted toward more expensive categories (+7.7), so the price drop is due to lower prices within categories (−13.5), almost entirely smartphones (average purchase price −6.4%). The number of purchases fell by 3.4%, and this is fully explained by one cheap category (−38%). The data themselves do not reveal the reason for the smartphone price decline.
 
-Гіпотезу підтверджено, але з уточненням: люди почали купувати дешевші товари, хоча ціни самих товарів не знизились. Середня ціна покупки між тижнями 4-10 і 22-28 листопада впала на 5,74 (−2,0%). Майже повністю це зсув усередині смартфонів від Apple до Samsung і Xiaomi: ціни тих самих моделей не змінились (+0,1%). Кількість покупок упала на 3,4% через одну дешеву категорію (−38%).
+The hypothesis is confirmed, but with a clarification: people started buying cheaper products, although the prices of the products themselves did not decrease. The average purchase price between the weeks of November 4-10 and 22-28 fell by 5.74 (−2.0%). Almost entirely this is a shift within smartphones from Apple to Samsung and Xiaomi: prices of the same models did not change (+0.1%). The number of purchases fell by 3.4% because of one cheap category (−38%).
 
-Гіпотеза 3. Середня ціна покупки знизилась, бо зсувся склад покупок, а не ціни товарів. Підтверджено, якщо ціна тих самих товарів змінилась менше за 1%, а зміна середньої ціни пояснюється розподілом покупок між товарами. Спростовано, якщо ціни тих самих товарів знизились. Результат: ціни тих самих моделей +0,1%, зсув від Apple до Samsung і Xiaomi дає понад 90% падіння ціни смартфона.
-
+Hypothesis 3. The average purchase price decreased because the purchase mix shifted, not product prices. Confirmed if the price of the same products changed by less than 1% and the change in the average price is explained by the distribution of purchases across products. Refuted if prices of the same products decreased. Result: prices of the same models +0.1%, the shift from Apple to Samsung and Xiaomi accounts for more than 90% of the smartphone price drop.

@@ -112,8 +112,7 @@ Examples of findings this produced:
 ├── docs/
 │   ├── data_exploration.md
 │   ├── analysis_plan.md
-│   ├── findings.md
-│   └── analysis_log.md     # local only, gitignored
+│   └── findings.md
 └── .env.example
 ```
 

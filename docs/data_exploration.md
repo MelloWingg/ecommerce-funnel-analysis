@@ -112,6 +112,12 @@ An additional check established:
 
 Importantly, when checking for the appearance of a price, the presence of any `view` event with a filled price was used as a sign that the price had become available. Therefore, the resulting estimate is approximate and does not guarantee that the price was available at the exact moment the product was added to the cart.
 
+### 3.4. Category without `category_code`
+
+Category `2053013553559896355` has no `category_code` in any of its 11,129 products (100%); `brand` is missing in only 5.2% of them. The top-5 brands (`nokian`, `yokohama`, `continental`, `michelin`, `triangle`) look like tire manufacturers — an assumption based on names that should be confirmed on specific products.
+
+This is not a "junk" part of the catalog but a coherent group of products with real brands that simply were not assigned a code. If these are indeed tires, low conversion looks plausible: a product bought in sets and compared between sellers. But this is a behavioral hypothesis; the data do not prove it.
+
 # 4. Scaling and performance
 
 To verify the ability to process the full dataset, the ETL process was tested on different data volumes.

@@ -1,0 +1,9 @@
+"analysis_window","window_label","segment","segment_order","carts","purchases_24h","abandoned_carts","conversion_pct","abandoned_value","abandoned_value_share_pct","avg_abandoned_cart_price","window_revenue","additional_revenue_1pp","revenue_share_1pp_pct"
+w1,Nov 8–13,Smartphones,1,75884,40941,34943,53.95,16244653.68,54.00,464.89,35059549.67,352777.18,1.006
+w1,Nov 8–13,Category without code,2,27748,8938,18810,32.21,1146235.91,3.81,60.94,35059549.67,,
+w1,Nov 8–13,All other,3,115192,47572,67620,41.30,12691558.53,42.19,187.69,35059549.67,,
+w1,Nov 8–13,All,4,218824,97451,121373,44.53,30082448.12,,247.85,35059549.67,,
+w2,Nov 18–30,Smartphones,1,174347,97676,76671,56.02,34403986.78,55.30,448.72,87310074.26,782333.85,0.896
+w2,Nov 18–30,Category without code,2,53762,18013,35749,33.51,2064081.06,3.32,57.74,87310074.26,,
+w2,Nov 18–30,All other,3,271118,115500,155618,42.60,25741100.81,41.38,165.41,87310074.26,,
+w2,Nov 18–30,All,4,499227,231189,268038,46.31,62209168.65,,232.09,87310074.26,,
